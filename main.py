@@ -3028,7 +3028,7 @@ async def help_back_handler(callback: CallbackQuery):
     await callback.message.delete()
     await callback.answer()
 
-\n# Yangi oqim:
+# Yangi oqim:
 # Link -> Video + Audio
 # Audio -> AudD -> Musiqa qidirish
 
