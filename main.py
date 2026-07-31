@@ -3162,6 +3162,40 @@ async def video_download_handler(message: Message):
     if url.startswith("/"):
         return
 
+    # Pinterest qisqa linkini to'liq Pin URL'ga aylantirish
+    if "pin.it/" in url.lower():
+        try:
+            import subprocess
+
+            result = await asyncio.to_thread(
+                subprocess.run,
+                [
+                    "curl",
+                    "-s",
+                    "-L",
+                    "-o",
+                    "/dev/null",
+                    "-w",
+                    "%{url_effective}",
+                    url,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+
+            redirected_url = result.stdout.strip()
+
+            if redirected_url:
+                # /sent/?... kabi qo'shimcha parametrlarni olib tashlash
+                if "/pin/" in redirected_url:
+                    pin_part = redirected_url.split("/pin/", 1)[1]
+                    pin_id = pin_part.split("/", 1)[0]
+                    url = f"https://www.pinterest.com/pin/{pin_id}/"
+
+        except Exception as e:
+            print(f"Pinterest redirect xatosi: {e}")
+
     if not is_video_url(url):
         return
 
