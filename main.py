@@ -2867,16 +2867,168 @@ async def notifications_handler(callback: CallbackQuery):
 async def statistics_handler(callback: CallbackQuery):
     await callback.answer("📊 Statistika bo'limi tez orada qo'shiladi.", show_alert=True)
 
-@dp.callback_query(F.data == "help")
-async def help_handler(callback: CallbackQuery):
-    await callback.answer("❓ Yordam bo'limi tez orada qo'shiladi.", show_alert=True)
-
 @dp.callback_query(F.data == "about_bot")
 async def about_bot_handler(callback: CallbackQuery):
     await callback.answer("ℹ️ All Finder Bot\nVersiya: 1.0", show_alert=True)
 
 
-# Yangi oqim:
+@dp.callback_query(F.data == "help")
+async def help_menu_handler(callback: CallbackQuery):
+    user_id = callback.from_user.id
+    language = get_user_language(user_id) or "uz"
+
+    texts = {
+        "uz": {
+            "title": "❓ <b>Yordam</b>\n\nKerakli bo'limni tanlang:",
+            "guide": "📖 Botdan foydalanish",
+            "update": "🔄 Botni yangilash",
+            "admin": "👨‍💻 Adminga murojaat",
+            "back": "⬅️ Orqaga"
+        },
+        "ru": {
+            "title": "❓ <b>Помощь</b>\n\nВыберите нужный раздел:",
+            "guide": "📖 Как пользоваться ботом",
+            "update": "🔄 Обновить бота",
+            "admin": "👨‍💻 Связаться с администратором",
+            "back": "⬅️ Назад"
+        },
+        "en": {
+            "title": "❓ <b>Help</b>\n\nChoose a section:",
+            "guide": "📖 How to use the bot",
+            "update": "🔄 Update bot",
+            "admin": "👨‍💻 Contact administrator",
+            "back": "⬅️ Back"
+        },
+        "tr": {
+            "title": "❓ <b>Yardım</b>\n\nBir bölüm seçin:",
+            "guide": "📖 Bot nasıl kullanılır",
+            "update": "🔄 Botu güncelle",
+            "admin": "👨‍💻 Yöneticiyle iletişime geç",
+            "back": "⬅️ Geri"
+        }
+    }
+
+    t = texts.get(language, texts["uz"])
+
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text=t["guide"],
+                    callback_data="help_guide"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text=t["update"],
+                    callback_data="bot_update"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text=t["admin"],
+                    url="https://t.me/vokhidjanovic"
+                )
+            ],
+            [
+                InlineKeyboardButton(
+                    text=t["back"],
+                    callback_data="help_back"
+                )
+            ]
+        ]
+    )
+
+    await callback.message.edit_text(
+        t["title"],
+        parse_mode="HTML",
+        reply_markup=keyboard
+    )
+    await callback.answer()
+
+
+@dp.callback_query(F.data == "help_guide")
+async def help_guide_handler(callback: CallbackQuery):
+    user_id = callback.from_user.id
+    language = get_user_language(user_id) or "uz"
+
+    texts = {
+        "uz": "📖 <b>Botdan foydalanish</b>\n\n"
+              "🎵 Musiqa nomi yoki artist nomini yuboring — musiqa qidiring.\n"
+              "🔗 Video havolasini yuboring — videoni yuklab oling.\n"
+              "🎤 Audio yuboring — musiqa nomini aniqlang.\n"
+              "❤️ Kerakli musiqalarni Playlistga saqlang.",
+        "ru": "📖 <b>Как пользоваться ботом</b>\n\n"
+              "🎵 Отправьте название песни или исполнителя — найдите музыку.\n"
+              "🔗 Отправьте ссылку на видео — скачайте видео.\n"
+              "🎤 Отправьте аудио — определите музыку.\n"
+              "❤️ Сохраняйте музыку в плейлист.",
+        "en": "📖 <b>How to use the bot</b>\n\n"
+              "🎵 Send a song or artist name — search for music.\n"
+              "🔗 Send a video link — download the video.\n"
+              "🎤 Send audio — identify the music.\n"
+              "❤️ Save music to your playlist.",
+        "tr": "📖 <b>Bot nasıl kullanılır</b>\n\n"
+              "🎵 Şarkı veya sanatçı adı gönderin — müzik arayın.\n"
+              "🔗 Video bağlantısı gönderin — videoyu indirin.\n"
+              "🎤 Ses gönderin — müziği tanıyın.\n"
+              "❤️ Müziği çalma listenize kaydedin."
+    }
+
+    back_text = {
+        "uz": "⬅️ Orqaga",
+        "ru": "⬅️ Назад",
+        "en": "⬅️ Back",
+        "tr": "⬅️ Geri"
+    }
+
+    keyboard = InlineKeyboardMarkup(
+        inline_keyboard=[
+            [
+                InlineKeyboardButton(
+                    text=back_text.get(language, back_text["uz"]),
+                    callback_data="help"
+                )
+            ]
+        ]
+    )
+
+    await callback.message.edit_text(
+        texts.get(language, texts["uz"]),
+        parse_mode="HTML",
+        reply_markup=keyboard
+    )
+    await callback.answer()
+
+
+@dp.callback_query(F.data == "bot_update")
+async def bot_update_handler(callback: CallbackQuery):
+    user_id = callback.from_user.id
+    language = get_user_language(user_id) or "uz"
+
+    texts = {
+        "uz": "🔄 <b>Botni yangilash</b>\n\nBu funksiya hozircha sozlanmoqda.",
+        "ru": "🔄 <b>Обновление бота</b>\n\nЭта функция пока настраивается.",
+        "en": "🔄 <b>Bot Update</b>\n\nThis feature is currently being configured.",
+        "tr": "🔄 <b>Bot Güncelleme</b>\n\nBu özellik şu anda yapılandırılıyor."
+    }
+
+    await callback.answer(
+        texts.get(language, texts["uz"]),
+        show_alert=True
+    )
+
+
+@dp.callback_query(F.data == "help_back")
+async def help_back_handler(callback: CallbackQuery):
+    user_id = callback.from_user.id
+    language = get_user_language(user_id) or "uz"
+
+    await update_menu(user_id, language)
+    await callback.message.delete()
+    await callback.answer()
+
+\n# Yangi oqim:
 # Link -> Video + Audio
 # Audio -> AudD -> Musiqa qidirish
 
@@ -3390,10 +3542,6 @@ async def notifications_handler(callback: CallbackQuery):
 @dp.callback_query(F.data == "statistics")
 async def statistics_handler(callback: CallbackQuery):
     await callback.answer("📊 Statistika bo'limi tez orada qo'shiladi.", show_alert=True)
-
-@dp.callback_query(F.data == "help")
-async def help_handler(callback: CallbackQuery):
-    await callback.answer("❓ Yordam bo'limi tez orada qo'shiladi.", show_alert=True)
 
 @dp.callback_query(F.data == "about_bot")
 async def about_bot_handler(callback: CallbackQuery):
